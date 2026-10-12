@@ -18,8 +18,11 @@ function cvnniftitomovie3(nifti0,mov0,framerate,rots,flips,reorder,specialdrop,c
 % <crf> (optional) controls the movie compression. The scale is 1-51
 %   where 1 is very low compression, 23 is default, and 51 is high compression.
 %   Default: 18.
-% <vfflag> (optional). default: 'pad=ceil(iw/2)*2:ceil(ih/2)*2'
-% <rngmode> (optional). 
+% <vfflag> (optional) specifies options for the ffmpeg -vf flag.
+%   Default: 'pad=ceil(iw/2)*2:ceil(ih/2)*2'.
+% <rngmode> (optional) is
+%   0 means the standard color range case (use the first volume of the first run). 
+%   1 means set the color range independently for each run (using the first volume).
 %
 % Create output.mp4 file. We visualize the middle slice along each 
 % of the three dimensions, and show every volume in every run.
@@ -170,7 +173,11 @@ for zz=1:numruns
 end
 
 % create a movie from image files
-unix_wrapper(sprintf('ffmpeg -framerate %d -pattern_type glob -i ''%s/image*.png'' -crf %d -c:v libx264 -pix_fmt yuv420p -vf "%s" %s',framerate,temp0,crf,vfflag,mov0));
+vfflagtext = '';
+if ~isempty(vfflag)
+  vfflagtext = sprintf('-vf "%s"',vfflag);
+end
+unix_wrapper(sprintf('ffmpeg -framerate %d -pattern_type glob -i ''%s/image*.png'' -crf %d -c:v libx264 -pix_fmt yuv420p %s %s',framerate,temp0,crf,vfflagtext,mov0));
 
 % make a special 120 frames, 1-s version
 if cnt-1 >= 1
@@ -178,7 +185,7 @@ if cnt-1 >= 1
   for p=1:length(extractix)
     assert(copyfile(sprintf('%s/image%05d.png',temp0,extractix(p)),sprintf('%s/image%05d.png',temp1,p)));
   end
-  unix_wrapper(sprintf('ffmpeg -framerate %d -pattern_type glob -i ''%s/image*.png'' -crf %d -c:v libx264 -pix_fmt yuv420p -vf "%s" %s',magicfps,temp1,crf,vfflag,mov1));
+  unix_wrapper(sprintf('ffmpeg -framerate %d -pattern_type glob -i ''%s/image*.png'' -crf %d -c:v libx264 -pix_fmt yuv420p %s %s',magicfps,temp1,crf,vfflagtext,mov1));
 end
 
 % clean up
