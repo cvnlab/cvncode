@@ -51,6 +51,16 @@ function cvnniftitomovie3(nifti0,mov0,framerate,rots,flips,reorder,specialdrop,c
 % 
 % Note that we require ffmpeg to create the .mp4 file.
 %
+% Hints:
+% - To match ITK-SNAP default views, the following are suggested:
+%
+%   if the volume is ARI (first voxel),
+%     <rots> = [0 1 1], <flips> = [], <reorder> = [],
+%   if the volume is LPI (first voxel),
+%     <rots> = [1 1 1], <flips> = [1 1 1], <reorder> = [1 3 2]
+%   if the volume is RPI (first voxel),
+%     <rots> = [1 1 1], <flips> = [0 0 1], <reorder> = [1 3 2]
+%
 % Example:
 % nsd_savenifti(randn(50,50,30,100),[1 1 1],'test1.nii.gz');
 % nsd_savenifti(randn(50,50,30,100),[1 1 1],'test2.nii.gz');
